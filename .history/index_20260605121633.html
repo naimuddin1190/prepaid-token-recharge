@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPDP Prepaid Token Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --surface: #f8f9fb;
+  --border: #e2e6ed;
+  --border2: #d0d6e0;
+  --accent: #0052cc;
+  --accent-light: #e8f0fe;
+  --accent2: #00875a;
+  --accent2-light: #e3fcef;
+  --warn: #ff8b00;
+  --warn-light: #fff4e5;
+  --red: #de350b;
+  --red-light: #ffebe6;
+  --text: #172b4d;
+  --text2: #5e6c84;
+  --text3: #97a0af;
+  --shadow: 0 1px 3px rgba(9,30,66,0.10), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-md: 0 4px 16px rgba(9,30,66,0.12), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-lg: 0 8px 32px rgba(9,30,66,0.14), 0 0 1px rgba(9,30,66,0.08);
+  --radius: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+}
+
+/* ── LAYOUT ── */
+.page { max-width: 680px; margin: 0 auto; }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 2px 8px rgba(0,82,204,0.28);
+}
+
+.brand-text h1 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+
+.brand-text p {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 400;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.status-pill {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+
+.card-badge {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+}
+
+/* ── INPUT ── */
+.input-wrap { padding: 16px; }
+
+textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  padding: 14px 16px;
+  line-height: 1.8;
+  min-height: 120px;
+  resize: none;
+  transition: border-color 0.18s;
+}
+
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text3); }
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  flex: 1;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,82,204,0.22);
+}
+
+.btn-primary:hover { background: #0041a8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,82,204,0.3); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid var(--border2);
+  color: var(--text2);
+}
+
+.btn-ghost:hover { border-color: var(--text2); background: var(--surface); }
+
+.btn-danger {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text3);
+}
+
+.btn-danger:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+/* ── WARN ── */
+.warn {
+  display: none;
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  background: var(--warn-light);
+  border: 1px solid #ffe0b2;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.warn.show { display: block; }
+
+/* ── BILL DETAILS ── */
+.bill-section { display: none; }
+.bill-section.show { display: block; }
+
+.bill-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.bill-cell {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.bill-cell:nth-child(even) { border-right: none; }
+.bill-cell.full { grid-column: 1 / -1; border-right: none; }
+.bill-cell.no-bot { border-bottom: none; }
+
+.bill-cell .lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 3px;
+}
+
+.bill-cell .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bill-cell .val.blue  { color: var(--accent); }
+.bill-cell .val.green { color: var(--accent2); }
+.bill-cell .val.warn  { color: var(--warn); }
+.bill-cell .val.red   { color: var(--red); }
+
+.bill-actions {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s;
+}
+
+.action-btn.print-btn {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1.5px solid #c0d4ff;
+}
+
+.action-btn.print-btn:hover { background: #d5e5ff; }
+
+.action-btn.wa-btn {
+  background: #e3fcef;
+  color: #006644;
+  border: 1.5px solid #b3f0d1;
+}
+
+.action-btn.wa-btn:hover { background: #c5f5df; }
+
+/* ── TOKEN NAVIGATOR ── */
+.token-nav-section { display: none; }
+.token-nav-section.show { display: block; }
+
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #338fff);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: -3px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #338fff;
+  box-shadow: 0 0 8px rgba(51,143,255,0.6);
+}
+
+.token-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 0;
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.token-counter .done-count { color: var(--accent); font-weight: 600; }
+
+.token-stage {
+  padding: 20px 18px 18px;
+}
+
+/* current token display */
+.token-display-wrap {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 12px;
+  padding: 24px 20px 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.token-display-wrap::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(51,143,255,0.08);
+}
+
+.token-display-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; left: -20px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(0,135,90,0.06);
+}
+
+.token-lbl {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.token-lbl::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #00e676;
+  box-shadow: 0 0 8px #00e676;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.token-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 3px;
+  line-height: 1;
+  animation: tokenFlash 0.35s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.token-number .seg { color: #fff; }
+.token-number .dash { color: rgba(255,255,255,0.25); margin: 0 2px; }
+
+@keyframes tokenFlash {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.token-idx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.token-idx-badge {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px;
+}
+
+.copy-token-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.copy-token-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+.copy-token-btn.copied { background: rgba(0,230,118,0.2); border-color: rgba(0,230,118,0.4); color: #00e676; }
+
+/* QR section inside token */
+.qr-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+
+.qr-box {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 88px;
+  box-shadow: var(--shadow);
+}
+
+.qr-box canvas, .qr-box img { display: block; }
+
+.qr-info {
+  flex: 1;
+  padding-top: 2px;
+}
+
+.qr-info .qi-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.qr-info .qi-desc {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.6;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* nav buttons */
+.nav-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nav-btn {
+  padding: 13px;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.nav-prev {
+  background: var(--surface);
+  border: 1.5px solid var(--border2);
+  color: var(--text2);
+}
+
+.nav-prev:hover:not(:disabled) { border-color: var(--text2); background: var(--border); }
+.nav-prev:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.nav-next {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0,82,204,0.22);
+}
+
+.nav-next:hover:not(:disabled) { background: #0041a8; box-shadow: 0 4px 14px rgba(0,82,204,0.3); transform: translateY(-1px); }
+.nav-next:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* done log */
+.done-log {
+  padding: 0 16px 16px;
+}
+
+.log-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  animation: rowIn 0.25s ease both;
+}
+
+@keyframes rowIn {
+  from { opacity:0; transform:translateX(-6px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.log-item .li-num { color: var(--text3); min-width: 22px; }
+.log-item .li-tok { color: var(--text); flex: 1; }
+.log-item .li-done { color: var(--accent2); font-weight: 600; font-size: 10px; }
+
+/* all-done screen */
+.all-done {
+  display: none;
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.all-done.show { display: block; }
+.all-done .icon { font-size: 44px; margin-bottom: 14px; }
+.all-done h2 { font-size: 20px; font-weight: 800; color: var(--accent2); margin-bottom: 6px; }
+.all-done p { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: #fff; padding: 0; }
+  .page { max-width: 100%; }
+  .topbar, .input-card, .btn-row, .warn,
+  .token-nav-section, .bill-actions { display: none !important; }
+  .bill-section { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .print-receipt { display: block !important; }
+}
+
+.print-receipt { display: none; }
+
+@media print {
+  .print-receipt {
+    display: block;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .receipt-header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .receipt-header h2 { font-size: 18px; font-weight: 800; }
+  .receipt-header p  { font-size: 11px; color: #555; margin-top: 3px; }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed #ddd;
+    font-size: 12px;
+  }
+
+  .receipt-tokens { margin-top: 14px; }
+  .receipt-tokens h3 { font-size: 13px; margin-bottom: 8px; border-bottom: 1px solid #000; padding-bottom: 4px; }
+  .receipt-tok { font-size: 14px; font-weight: 700; padding: 4px 0; letter-spacing: 2px; }
+  .receipt-qr  { text-align: center; margin-top: 14px; }
+  .receipt-footer { text-align: center; margin-top: 14px; font-size: 10px; color: #888; border-top: 1px dashed #ccc; padding-top: 10px; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>BPDP Prepaid</h1>
+        <p>Token Manager v2</p>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill">Ready</div>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card input-card">
+    <div class="card-header">
+      <span class="card-title">Paste BPDP Message</span>
+      <span class="card-badge">SMS / Raw digits</span>
+    </div>
+    <div class="input-wrap">
+      <textarea id="inputArea" placeholder="Paste করুন — পুরো BPDP SMS অথবা শুধু token digits&#10;&#10;উদাহরণ:&#10;Successful!Your BPDBprepaid Prepaid Token is 2281-1518-2229-8686-1313,... SquNo:-2~9 for offline Meter No:010510032953,Vending Amt:980.0..."></textarea>
+    </div>
+    <div class="warn" id="warnBox"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="processAll()">⚡ Parse &amp; Load Tokens</button>
+      <button class="btn btn-ghost" onclick="loadSample()">Sample</button>
+      <button class="btn btn-danger" onclick="clearAll()">✕</button>
+    </div>
+  </div>
+
+  <!-- BILL DETAILS -->
+  <div class="card bill-section" id="billSection">
+    <div class="card-header">
+      <span class="card-title">📋 Bill Details</span>
+      <span class="card-badge" id="meterBadge"></span>
+    </div>
+    <div class="bill-meta" id="billGrid"></div>
+    <div class="bill-actions">
+      <button class="action-btn print-btn" onclick="doPrint()">🖨️ Print Receipt</button>
+      <button class="action-btn wa-btn" onclick="sendWhatsApp()">💬 Share on WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- TOKEN NAVIGATOR -->
+  <div class="card token-nav-section" id="tokenNav">
+    <div class="card-header">
+      <span class="card-title">⚡ Recharge Tokens</span>
+      <span class="card-badge" id="navBadge">0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="token-counter">
+      <span>Progress</span>
+      <span><span class="done-count" id="doneNum">0</span> of <span id="totalNum">0</span> done</span>
+    </div>
+
+    <div class="token-stage" id="tokenStage">
+      <!-- QR + token info -->
+      <div class="qr-row">
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-info">
+          <div class="qi-title">Scan QR to verify token</div>
+          <div class="qi-desc">QR code contains the current 20-digit token for quick reference or offline use.</div>
+        </div>
+      </div>
+
+      <!-- Token display -->
+      <div class="token-display-wrap">
+        <div class="token-lbl">Current Token — Enter in Meter</div>
+        <div class="token-number" id="tokenNumber">—</div>
+        <div class="token-idx-row">
+          <span class="token-idx-badge" id="tokenIdxBadge">TOKEN 1 OF 1</span>
+          <button class="copy-token-btn" id="copyTokBtn" onclick="copyCurrentToken()">⎘ Copy</button>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div class="nav-btns">
+        <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)" disabled>◀ Previous</button>
+        <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- All done -->
+    <div class="all-done" id="allDone">
+      <div class="icon">✅</div>
+      <h2>All Tokens Done!</h2>
+      <p>সব টোকেন রিচার্জ সম্পন্ন হয়েছে।</p>
+    </div>
+
+    <!-- Done log -->
+    <div class="done-log" id="doneLog"></div>
+  </div>
+
+</div>
+
+<!-- PRINT RECEIPT (hidden, shows on print) -->
+<div class="print-receipt" id="printReceipt"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let state = { tokens: [], current: 0, done: new Set(), bill: null };
+
+// ── HELPERS ────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const digits = s => s.replace(/\D/g,'');
+const fmt = raw => raw.match(/.{1,4}/g).join('-');
+
+function pick(str, key) {
+  const re = new RegExp(key + '\\s*:?\\s*([^,\\.]+)', 'i');
+  const m = str.match(re);
+  return m ? m[1].trim() : null;
+}
+
+// ── QR CODE ────────────────────────────────────────────────
+let qrInstance = null;
+
+function renderQR(text) {
+  const box = $('qrBox');
+  box.innerHTML = '';
+  qrInstance = new QRCode(box, {
+    text: text,
+    width: 80, height: 80,
+    colorDark: '#0a1628',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+// ── PARSE & PROCESS ────────────────────────────────────────
+function processAll() {
+  const raw = $('inputArea').value.trim();
+  if (!raw) { showWarn('কিছু input করুন!'); return; }
+  hideWarn();
+
+  const isBPDP = /token\s+is\s+/i.test(raw) || /SquNo/i.test(raw) || /Vending\s*Amt/i.test(raw);
+  let tokenDigits = '';
+  let bill = null;
+
+  if (isBPDP) {
+    const tokMatch = raw.match(/[Tt]oken\s+is\s+([\d\-,\s]+?)(?=\s*,?SquNo|$)/);
+    tokenDigits = tokMatch ? digits(tokMatch[1]) : digits(raw.split(/SquNo/i)[0]);
+
+    bill = {
+      meterNo:      pick(raw, 'Meter No'),
+      sqnRange:     (raw.match(/SquNo\s*:\s*([^\s,]+)/i)||[])[1] || null,
+      vendingAmt:   pick(raw, 'Vending Amt'),
+      energyCost:   pick(raw, 'Enrg Cost'),
+      totalCharge:  pick(raw, 'Total Charge'),
+      meterRent:    pick(raw, 'Meter Rent[^,]*'),
+      demandCharge: pick(raw, 'Demand Charge'),
+      vat:          pick(raw, 'VAT'),
+      rebate:       pick(raw, 'Rebate'),
+    };
+  } else {
+    tokenDigits = digits(raw);
+  }
+
+  if (!tokenDigits) { showWarn('Token digits পাওয়া যায়নি।'); return; }
+
+  const tokens = [];
+  for (let i = 0; i + 20 <= tokenDigits.length; i += 20) tokens.push(tokenDigits.slice(i, i+20));
+
+  if (!tokens.length) { showWarn(`মাত্র ${tokenDigits.length} digit — ২০ digit দরকার।`); return; }
+
+  state = { tokens, current: 0, done: new Set(), bill };
+
+  if (bill) renderBill(bill, tokens.length);
+  else $('billSection').classList.remove('show');
+
+  renderNav();
+  buildPrintReceipt();
+
+  $('statusPill').textContent = tokens.length + ' Tokens';
+  $('statusPill').style.background = '#e3fcef';
+  $('statusPill').style.color = '#006644';
+}
+
+// ── BILL ───────────────────────────────────────────────────
+function renderBill(b, count) {
+  const rows = [
+    { lbl:'Meter No',      val: b.meterNo || '—',                           cls:'blue',  full:true },
+    { lbl:'Token Count',   val: count + ' tokens',                           cls:'blue'            },
+    { lbl:'SQN Range',     val: b.sqnRange || '—',                           cls:''                },
+    { lbl:'Vending Amt',   val: b.vendingAmt   ? '৳ '+b.vendingAmt   : '—', cls:'green', full:true },
+    { lbl:'Energy Cost',   val: b.energyCost   ? '৳ '+b.energyCost   : '—', cls:''                },
+    { lbl:'Total Charge',  val: b.totalCharge  ? '৳ '+b.totalCharge  : '—', cls:'warn'            },
+    { lbl:'Demand Charge', val: b.demandCharge ? '৳ '+b.demandCharge : '—', cls:''                },
+    { lbl:'VAT',           val: b.vat          ? '৳ '+b.vat          : '—', cls:''                },
+    { lbl:'Meter Rent',    val: b.meterRent    ? '৳ '+b.meterRent    : '—', cls:''                },
+    { lbl:'Rebate',        val: b.rebate       ? '৳ '+b.rebate       : '—', cls:'red'             },
+  ].filter(r => r.val !== '—' || r.lbl === 'Meter No' || r.lbl === 'Token Count');
+
+  const grid = $('billGrid');
+  grid.innerHTML = '';
+  rows.forEach((r, i) => {
+    const d = document.createElement('div');
+    d.className = 'bill-cell' + (r.full ? ' full' : '');
+    d.innerHTML = `<div class="lbl">${r.lbl}</div><div class="val ${r.cls}">${r.val}</div>`;
+    grid.appendChild(d);
+  });
+
+  // remove bottom border from last row
+  const cells = grid.querySelectorAll('.bill-cell');
+  const last = cells.length - 1;
+  cells[last].classList.add('no-bot');
+  if (last > 0 && !cells[last].classList.contains('full')) cells[last-1].classList.add('no-bot');
+
+  $('meterBadge').textContent = b.meterNo ? 'Meter: ' + b.meterNo : '';
+  $('billSection').classList.add('show');
+}
+
+// ── TOKEN NAV ──────────────────────────────────────────────
+function renderNav() {
+  const { tokens, current } = state;
+  $('tokenNav').classList.add('show');
+  $('allDone').classList.remove('show');
+  $('tokenStage').style.display = 'block';
+
+  // progress
+  const pct = (state.done.size / tokens.length) * 100;
+  $('progressFill').style.width = pct + '%';
+  $('doneNum').textContent = state.done.size;
+  $('totalNum').textContent = tokens.length;
+  $('navBadge').textContent = `${current+1} / ${tokens.length}`;
+
+  // token display
+  const formatted = fmt(tokens[current]);
+  const parts = formatted.split('-');
+  $('tokenNumber').innerHTML = parts.map((p,i) =>
+    `<span class="seg">${p}</span>${i<parts.length-1?'<span class="dash">-</span>':''}`
+  ).join('');
+  $('tokenIdxBadge').textContent = `TOKEN ${current+1} OF ${tokens.length}`;
+
+  // QR
+  renderQR(formatted);
+
+  // buttons
+  $('prevBtn').disabled = current === 0;
+  $('nextBtn').textContent = current === tokens.length-1 ? 'Finish ✓' : 'Next ▶';
+  $('nextBtn').disabled = false;
+
+  // copy btn reset
+  const cb = $('copyTokBtn');
+  cb.textContent = '⎘ Copy';
+  cb.className = 'copy-token-btn';
+}
+
+function navigate(dir) {
+  const { tokens, current } = state;
+
+  if (dir === 1) {
+    state.done.add(current);
+    addLog(current);
+    if (current === tokens.length - 1) {
+      // All done
+      state.done.add(current);
+      $('progressFill').style.width = '100%';
+      $('doneNum').textContent = tokens.length;
+      $('navBadge').textContent = `${tokens.length} / ${tokens.length}`;
+      $('tokenStage').style.display = 'none';
+      $('allDone').classList.add('show');
+      $('statusPill').textContent = 'All Done ✓';
+      $('statusPill').style.background = '#e3fcef';
+      $('statusPill').style.color = '#006644';
+      return;
+    }
+    state.current++;
+  } else {
+    state.current = Math.max(0, current - 1);
+  }
+  renderNav();
+}
+
+function addLog(idx) {
+  const log = $('doneLog');
+  if (!log.querySelector('.log-title')) {
+    const t = document.createElement('div');
+    t.className = 'log-title';
+    t.textContent = 'Completed Tokens';
+    log.insertBefore(t, log.firstChild);
+  }
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.style.animationDelay = '0s';
+  item.innerHTML = `
+    <span class="li-num">#${idx+1}</span>
+    <span class="li-tok">${fmt(state.tokens[idx])}</span>
+    <span class="li-done">✓ Done</span>
+  `;
+  log.appendChild(item);
+}
+
+function copyCurrentToken() {
+  const formatted = fmt(state.tokens[state.current]);
+  copyText(formatted);
+  const btn = $('copyTokBtn');
+  btn.textContent = '✓ Copied!';
+  btn.className = 'copy-token-btn copied';
+  setTimeout(() => { btn.textContent = '⎘ Copy'; btn.className = 'copy-token-btn'; }, 2000);
+}
+
+// ── PRINT ──────────────────────────────────────────────────
+function buildPrintReceipt() {
+  const { tokens, bill } = state;
+  const now = new Date().toLocaleString('en-BD');
+  let html = `
+    <div class="receipt-header">
+      <h2>⚡ BPDP Prepaid Token Receipt</h2>
+      <p>Generated: ${now}</p>
+    </div>`;
+
+  if (bill) {
+    const rows = [
+      ['Meter No', bill.meterNo], ['SQN Range', bill.sqnRange],
+      ['Vending Amount', bill.vendingAmt ? '৳ '+bill.vendingAmt : null],
+      ['Energy Cost', bill.energyCost ? '৳ '+bill.energyCost : null],
+      ['Total Charge', bill.totalCharge ? '৳ '+bill.totalCharge : null],
+      ['Demand Charge', bill.demandCharge ? '৳ '+bill.demandCharge : null],
+      ['VAT', bill.vat ? '৳ '+bill.vat : null],
+      ['Meter Rent', bill.meterRent ? '৳ '+bill.meterRent : null],
+      ['Rebate', bill.rebate ? '৳ '+bill.rebate : null],
+    ].filter(r => r[1]);
+    rows.forEach(([l,v]) => {
+      html += `<div class="receipt-row"><span>${l}</span><strong>${v}</strong></div>`;
+    });
+  }
+
+  html += `<div class="receipt-tokens"><h3>Tokens (${tokens.length})</h3>`;
+  tokens.forEach((t,i) => {
+    html += `<div class="receipt-tok">${String(i+1).padStart(2,'0')}. ${fmt(t)}</div>`;
+  });
+  html += `</div>
+    <div class="receipt-footer">BPDP Prepaid Token Manager • Keep this receipt safe</div>`;
+
+  $('printReceipt').innerHTML = html;
+}
+
+function doPrint() {
+  buildPrintReceipt();
+  window.print();
+}
+
+// ── WHATSAPP ───────────────────────────────────────────────
+function sendWhatsApp() {
+  const { tokens, bill } = state;
+  const now = new Date().toLocaleString('en-BD');
+  let msg = `⚡ *BPDP Prepaid Token Receipt*\n📅 ${now}\n\n`;
+
+  if (bill) {
+    if (bill.meterNo)      msg += `🔌 *Meter No:* ${bill.meterNo}\n`;
+    if (bill.sqnRange)     msg += `📌 *SQN Range:* ${bill.sqnRange}\n`;
+    if (bill.vendingAmt)   msg += `💰 *Vending Amt:* ৳${bill.vendingAmt}\n`;
+    if (bill.energyCost)   msg += `⚡ *Energy Cost:* ৳${bill.energyCost}\n`;
+    if (bill.totalCharge)  msg += `📊 *Total Charge:* ৳${bill.totalCharge}\n`;
+    if (bill.demandCharge) msg += `📈 *Demand Charge:* ৳${bill.demandCharge}\n`;
+    if (bill.vat)          msg += `🏛️ *VAT:* ৳${bill.vat}\n`;
+    if (bill.meterRent)    msg += `🏠 *Meter Rent:* ৳${bill.meterRent}\n`;
+    if (bill.rebate)       msg += `🎁 *Rebate:* ৳${bill.rebate}\n`;
+    msg += '\n';
+  }
+
+  msg += `*🔑 Tokens (${tokens.length}):*\n`;
+  tokens.forEach((t,i) => { msg += `${i+1}. \`${fmt(t)}\`\n`; });
+  msg += '\n_Enter each token one by one into your meter._';
+
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ── UTILS ──────────────────────────────────────────────────
+function copyText(t) {
+  if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>fbCopy(t));
+  else fbCopy(t);
+}
+
+function fbCopy(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+}
+
+function showWarn(msg) { $('warnBox').textContent = '⚠ '+msg; $('warnBox').classList.add('show'); }
+function hideWarn() { $('warnBox').classList.remove('show'); }
+
+function clearAll() {
+  $('inputArea').value = '';
+  $('billSection').classList.remove('show');
+  $('tokenNav').classList.remove('show');
+  $('doneLog').innerHTML = '';
+  $('allDone').classList.remove('show');
+  hideWarn();
+  state = { tokens:[], current:0, done:new Set(), bill:null };
+  $('statusPill').textContent = 'Ready';
+  $('statusPill').style.background = '';
+  $('statusPill').style.color = '';
+}
+
+function loadSample() {
+  $('inputArea').value = `Successful!Your BPDBprepaid Prepaid Token is 2281-1518-2229-8686-1313,2476-0195-1002-7274-9154,4169-2496-8739-0397-5228,1578-6069-1516-9410-8931,1328-8534-3115-9031-9638,5440-4355-8655-1137-0202,7343-3933-4490-6109-9673,0896-6368-9762-4000-8348,3846-1549-2040-7320-1894,5285-9996-0575-2579-6120,5625-9912-9824-0106-0145,6716-9791-1048-1399-5059,SquNo:-2~9 for offline Meter No:010510032953,Vending Amt:980.0,Enrg Cost: 811.95,Total Charge:168.05,Meter Rent 1P:0,Demand Charge:126,VAT:46.67,Rebate:-4.62.`;
+  processAll();
+}
+
+$('inputArea').addEventListener('keydown', e => { if (e.ctrlKey && e.key==='Enter') processAll(); });
+</script>
+</body>
+</html>

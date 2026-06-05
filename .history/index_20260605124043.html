@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPDP Prepaid Token Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --surface: #f8f9fb;
+  --border: #e2e6ed;
+  --border2: #d0d6e0;
+  --accent: #0052cc;
+  --accent-light: #e8f0fe;
+  --accent2: #00875a;
+  --accent2-light: #e3fcef;
+  --warn: #ff8b00;
+  --warn-light: #fff4e5;
+  --red: #de350b;
+  --red-light: #ffebe6;
+  --text: #172b4d;
+  --text2: #5e6c84;
+  --text3: #97a0af;
+  --shadow: 0 1px 3px rgba(9,30,66,0.10), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-md: 0 4px 16px rgba(9,30,66,0.12), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-lg: 0 8px 32px rgba(9,30,66,0.14), 0 0 1px rgba(9,30,66,0.08);
+  --radius: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── LAYOUT ── */
+.page { max-width: 680px; margin: 0 auto; }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-icon {
+  width: 42px; height: 42px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 2px 8px rgba(0,82,204,0.28);
+}
+
+.brand-text h1 {
+  font-size: 18px; font-weight: 800;
+  color: var(--text); letter-spacing: -0.3px; line-height: 1;
+}
+
+.brand-text p {
+  font-size: 12px; color: var(--text3); font-weight: 400;
+  margin-top: 3px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.status-pill {
+  background: var(--accent-light); color: var(--accent);
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 6px 14px; border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hist-top-btn {
+  background: var(--surface); border: 1.5px solid var(--border2);
+  color: var(--text2); font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700; padding: 6px 14px;
+  border-radius: 20px; cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; gap: 5px;
+}
+.hist-top-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* ── CARD ── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden;
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.card-title {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text2);
+}
+
+.card-badge {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3);
+}
+
+/* ── INPUT ── */
+.input-wrap { padding: 16px; }
+
+textarea {
+  width: 100%; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 8px;
+  outline: none; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--text); padding: 14px 16px;
+  line-height: 1.9; min-height: 120px; resize: none;
+  transition: border-color 0.18s;
+}
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text3); }
+
+.btn-row {
+  display: flex; gap: 8px; padding: 0 16px 16px; flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.5px; padding: 11px 20px; border-radius: 8px;
+  cursor: pointer; border: none; transition: all 0.18s;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent); color: #fff; flex: 1;
+  justify-content: center; box-shadow: 0 2px 8px rgba(0,82,204,0.22);
+}
+.btn-primary:hover { background: #0041a8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,82,204,0.3); }
+
+.btn-ghost {
+  background: transparent; border: 1.5px solid var(--border2); color: var(--text2);
+}
+.btn-ghost:hover { border-color: var(--text2); background: var(--surface); }
+
+.btn-danger {
+  background: transparent; border: 1.5px solid var(--border); color: var(--text3);
+}
+.btn-danger:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+/* ── WARN ── */
+.warn {
+  display: none; margin: 0 16px 14px; padding: 11px 14px;
+  background: var(--warn-light); border: 1px solid #ffe0b2;
+  border-radius: 8px; font-size: 13px; color: var(--warn); font-weight: 600;
+}
+.warn.show { display: block; }
+
+/* ── BILL DETAILS ── */
+.bill-section { display: none; }
+.bill-section.show { display: block; }
+
+.bill-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+
+.bill-cell {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.bill-cell:nth-child(even) { border-right: none; }
+.bill-cell.full { grid-column: 1 / -1; border-right: none; }
+.bill-cell.no-bot { border-bottom: none; }
+
+.bill-cell .lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 4px;
+}
+
+.bill-cell .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; color: var(--text);
+}
+.bill-cell .val.blue  { color: var(--accent); }
+.bill-cell .val.green { color: var(--accent2); }
+.bill-cell .val.warn  { color: var(--warn); }
+.bill-cell .val.red   { color: var(--red); }
+
+.bill-actions {
+  display: flex; gap: 8px; padding: 14px 16px;
+  border-top: 1px solid var(--border); background: var(--surface); flex-wrap: wrap;
+}
+
+.action-btn {
+  flex: 1; min-width: 120px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 11px 16px; border-radius: 8px;
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; transition: all 0.18s;
+}
+.action-btn.print-btn { background: var(--accent-light); color: var(--accent); border: 1.5px solid #c0d4ff; }
+.action-btn.print-btn:hover { background: #d5e5ff; }
+.action-btn.wa-btn { background: #e3fcef; color: #006644; border: 1.5px solid #b3f0d1; }
+.action-btn.wa-btn:hover { background: #c5f5df; }
+.action-btn.wa-pdf-btn { background: #fff4e5; color: #974f00; border: 1.5px solid #ffd3a0; }
+.action-btn.wa-pdf-btn:hover { background: #ffe8c0; }
+.action-btn.wa-jpg-btn { background: #f0e8ff; color: #5b21b6; border: 1.5px solid #d8c0ff; }
+.action-btn.wa-jpg-btn:hover { background: #e4d5ff; }
+
+/* ── TOKEN NAVIGATOR ── */
+.token-nav-section { display: none; }
+.token-nav-section.show { display: block; }
+
+.progress-track {
+  height: 3px; background: var(--border); position: relative; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #338fff);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1); position: relative;
+}
+.progress-fill::after {
+  content:''; position:absolute; right:0; top:-3px;
+  width:8px; height:8px; border-radius:50%;
+  background:#338fff; box-shadow:0 0 8px rgba(51,143,255,0.6);
+}
+
+.token-counter {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px 0; font-size: 12px;
+  color: var(--text3); font-family: 'JetBrains Mono', monospace;
+}
+.token-counter .done-count { color: var(--accent); font-weight: 600; }
+
+.token-stage { padding: 20px 18px 18px; }
+
+.token-display-wrap {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 12px; padding: 24px 20px 20px;
+  margin-bottom: 14px; position: relative; overflow: hidden;
+}
+.token-display-wrap::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:140px; height:140px; border-radius:50%;
+  background:rgba(51,143,255,0.08);
+}
+.token-display-wrap::after {
+  content:''; position:absolute; bottom:-30px; left:-20px;
+  width:100px; height:100px; border-radius:50%;
+  background:rgba(0,135,90,0.06);
+}
+
+.token-lbl {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.token-lbl::before {
+  content:''; display:inline-block; width:6px; height:6px; border-radius:50%;
+  background:#00e676; box-shadow:0 0 8px #00e676; animation:pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.token-number {
+  font-family: 'JetBrains Mono', monospace; font-size: 26px;
+  font-weight: 600; color: #fff; letter-spacing: 3px; line-height: 1;
+  animation: tokenFlash 0.35s ease; position: relative; z-index: 1;
+}
+.token-number .seg { color: #fff; }
+.token-number .dash { color: rgba(255,255,255,0.25); margin: 0 2px; }
+
+@keyframes tokenFlash {
+  0% { opacity:0; transform:translateY(6px); }
+  100% { opacity:1; transform:translateY(0); }
+}
+
+.token-idx-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; position: relative; z-index: 1;
+}
+.token-idx-badge {
+  font-size: 11px; color: rgba(255,255,255,0.4);
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 1px;
+}
+.copy-token-btn {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8); font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700; padding: 7px 14px;
+  border-radius: 6px; cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; gap: 5px;
+}
+.copy-token-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+.copy-token-btn.copied { background: rgba(0,230,118,0.2); border-color: rgba(0,230,118,0.4); color: #00e676; }
+
+.qr-row { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.qr-box {
+  background: #fff; border-radius: 8px; padding: 8px;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 88px; min-height: 88px; box-shadow: var(--shadow);
+}
+.qr-box canvas, .qr-box img { display: block; }
+.qr-info { flex: 1; padding-top: 2px; }
+.qr-info .qi-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.qr-info .qi-desc {
+  font-size: 12px; color: var(--text3); line-height: 1.7;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.nav-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nav-btn {
+  padding: 14px; border-radius: 8px; font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+  transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.nav-prev {
+  background: var(--surface); border: 1.5px solid var(--border2); color: var(--text2);
+}
+.nav-prev:hover:not(:disabled) { border-color: var(--text2); background: var(--border); }
+.nav-prev:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-next { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,82,204,0.22); }
+.nav-next:hover:not(:disabled) { background: #0041a8; box-shadow: 0 4px 14px rgba(0,82,204,0.3); transform: translateY(-1px); }
+.nav-next:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.done-log { padding: 0 16px 16px; }
+.log-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 8px;
+}
+.log-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px;
+  margin-bottom: 5px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; animation: rowIn 0.25s ease both;
+}
+@keyframes rowIn {
+  from { opacity:0; transform:translateX(-6px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+.log-item .li-num { color: var(--text3); min-width: 22px; }
+.log-item .li-tok { color: var(--text); flex: 1; }
+.log-item .li-done { color: var(--accent2); font-weight: 600; font-size: 11px; }
+
+.all-done { display: none; text-align: center; padding: 36px 20px; }
+.all-done.show { display: block; }
+.all-done .icon { font-size: 44px; margin-bottom: 14px; }
+.all-done h2 { font-size: 21px; font-weight: 800; color: var(--accent2); margin-bottom: 6px; }
+.all-done p { font-size: 13px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* ── HISTORY SECTION ── */
+.history-section { display: none; }
+.history-section.show { display: block; }
+
+.hist-search-bar {
+  display: flex; gap: 8px; padding: 14px 16px 0;
+}
+.hist-search-input {
+  flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 8px; outline: none; font-family: 'Syne', sans-serif;
+  font-size: 13px; color: var(--text); padding: 10px 14px;
+  transition: border-color 0.18s;
+}
+.hist-search-input:focus { border-color: var(--accent); }
+.hist-search-input::placeholder { color: var(--text3); }
+
+.hist-filters {
+  display: flex; gap: 8px; padding: 10px 16px;
+  flex-wrap: wrap;
+}
+.hist-filter-btn {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 7px 14px; border-radius: 20px; cursor: pointer; border: 1.5px solid var(--border2);
+  background: transparent; color: var(--text2); transition: all 0.18s;
+}
+.hist-filter-btn.active,
+.hist-filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+.hist-list { padding: 0 16px 16px; max-height: 480px; overflow-y: auto; }
+
+.hist-item {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 14px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.18s;
+}
+.hist-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+
+.hist-item-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px;
+}
+.hist-item-id {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  font-weight: 600; color: var(--accent);
+}
+.hist-item-date { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.hist-item-meter { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.hist-item-meta { font-size: 12px; color: var(--text2); }
+
+.hist-item-actions {
+  display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+}
+.hist-action-btn {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none;
+  transition: all 0.18s; display: flex; align-items: center; gap: 4px;
+}
+.hab-view   { background: var(--accent-light); color: var(--accent); }
+.hab-view:hover { background: #d5e5ff; }
+.hab-print  { background: var(--accent2-light); color: var(--accent2); }
+.hab-print:hover { background: #c0f0da; }
+.hab-pdf    { background: var(--warn-light); color: var(--warn); }
+.hab-pdf:hover { background: #ffe0b2; }
+.hab-del    { background: var(--red-light); color: var(--red); }
+.hab-del:hover { background: #ffd0c8; }
+
+.hist-empty {
+  text-align: center; padding: 40px 20px;
+  color: var(--text3); font-size: 14px; line-height: 1.8;
+}
+.hist-empty .he-icon { font-size: 36px; margin-bottom: 10px; }
+
+.hist-footer {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--border); background: var(--surface);
+}
+.hist-clear-btn {
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+  padding: 9px 18px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid var(--border2); background: transparent; color: var(--text2);
+  transition: all 0.18s;
+}
+.hist-clear-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+.hist-count-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  background: var(--accent-light); color: var(--accent);
+  padding: 5px 12px; border-radius: 20px; margin-left: auto;
+  display: flex; align-items: center;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(9,30,66,0.55); z-index: 1000;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--white); border-radius: 14px;
+  box-shadow: var(--shadow-lg); width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--white); z-index: 1;
+}
+.modal-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.modal-close {
+  background: var(--surface); border: 1.5px solid var(--border);
+  color: var(--text2); width: 32px; height: 32px; border-radius: 8px;
+  cursor: pointer; font-size: 16px; display: flex; align-items: center;
+  justify-content: center; transition: all 0.18s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+.modal-body { padding: 20px; }
+
+.modal-token-box {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+}
+.modal-tok-serial {
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 6px;
+}
+.modal-tok-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 22px;
+  font-weight: 600; color: #fff; letter-spacing: 3px;
+}
+.modal-bill-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.modal-bill-row:last-child { border-bottom: none; }
+.modal-bill-row .mbl { color: var(--text2); }
+.modal-bill-row .mbv { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text); }
+
+/* ── QR TOKEN PAGE ── */
+.qr-token-page { display: none; }
+.qr-token-page.show { display: block; }
+.qtp-header {
+  text-align: center; padding: 28px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.qtp-header h2 { font-size: 20px; font-weight: 800; color: var(--text); }
+.qtp-header p { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+.qtp-tokens { padding: 16px; }
+.qtp-tok-card {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+}
+.qtp-tok-serial {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;
+}
+.qtp-tok-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 22px;
+  font-weight: 600; color: #fff; letter-spacing: 3px; word-break: break-all;
+}
+.qtp-footer {
+  text-align: center; padding: 16px 20px;
+  font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: #fff; padding: 0; }
+  .page { max-width: 100%; }
+  .topbar, .input-card, .btn-row, .warn,
+  .token-nav-section, .bill-actions,
+  .history-section, .modal-overlay { display: none !important; }
+  .bill-section { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .print-receipt { display: block !important; }
+}
+
+.print-receipt { display: none; }
+
+@media print {
+  .print-receipt {
+    display: block; padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .receipt-header {
+    text-align: center; border-bottom: 2px solid #172b4d;
+    padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .receipt-header h2 { font-size: 20px; font-weight: 800; color: #172b4d; }
+  .receipt-header p  { font-size: 12px; color: #5e6c84; margin-top: 4px; }
+  .receipt-row {
+    display: flex; justify-content: space-between; padding: 6px 0;
+    border-bottom: 1px dashed #ddd; font-size: 13px;
+  }
+  .receipt-tokens { margin-top: 16px; }
+  .receipt-tokens h3 {
+    font-size: 14px; margin-bottom: 12px;
+    border-bottom: 2px solid #172b4d; padding-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .receipt-tok-box {
+    border-radius: 8px; padding: 14px 18px; margin-bottom: 10px;
+    page-break-inside: avoid;
+  }
+  .rtb-serial {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px; opacity: 0.75;
+  }
+  .rtb-num {
+    font-size: 22px; font-weight: 700; letter-spacing: 4px;
+    word-break: break-all; line-height: 1.3;
+  }
+  .receipt-footer {
+    text-align: center; margin-top: 16px; font-size: 11px;
+    color: #97a0af; border-top: 1px dashed #ddd; padding-top: 12px;
+  }
+  /* colored boxes */
+  .rtb-0  { background: #e8f0fe; color: #0052cc; }
+  .rtb-1  { background: #e3fcef; color: #006644; }
+  .rtb-2  { background: #fff4e5; color: #974f00; }
+  .rtb-3  { background: #ffebe6; color: #bf2600; }
+  .rtb-4  { background: #f0e8ff; color: #5b21b6; }
+  .rtb-5  { background: #e1f5fe; color: #01579b; }
+  .rtb-6  { background: #f1f8e9; color: #33691e; }
+  .rtb-7  { background: #fce4ec; color: #880e4f; }
+  .rtb-8  { background: #e8eaf6; color: #283593; }
+  .rtb-9  { background: #fff9c4; color: #f57f17; }
+  .rtb-10 { background: #e0f7fa; color: #006064; }
+  .rtb-11 { background: #fce4ec; color: #880e4f; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>BPDP Prepaid</h1>
+        <p>Token Manager v2</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="hist-top-btn" onclick="toggleHistory()">🕐 History</button>
+      <div class="status-pill" id="statusPill">Ready</div>
+    </div>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card input-card">
+    <div class="card-header">
+      <span class="card-title">Paste BPDP Message</span>
+      <span class="card-badge">SMS / Raw digits</span>
+    </div>
+    <div class="input-wrap">
+      <textarea id="inputArea" placeholder="Paste করুন — পুরো BPDP SMS অথবা শুধু token digits&#10;&#10;উদাহরণ:&#10;Successful!Your BPDBprepaid Prepaid Token is 2281-1518-2229-8686-1313,... SquNo:-2~9 for offline Meter No:010510032953,Vending Amt:980.0..."></textarea>
+    </div>
+    <div class="warn" id="warnBox"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="processAll()">⚡ Parse &amp; Load Tokens</button>
+      <button class="btn btn-ghost" onclick="loadSample()">Sample</button>
+      <button class="btn btn-danger" onclick="clearAll()">✕</button>
+    </div>
+  </div>
+
+  <!-- TOKEN NAVIGATOR (now above bill) -->
+  <div class="card token-nav-section" id="tokenNav">
+    <div class="card-header">
+      <span class="card-title">⚡ Recharge Tokens</span>
+      <span class="card-badge" id="navBadge">0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="token-counter">
+      <span>Progress</span>
+      <span><span class="done-count" id="doneNum">0</span> of <span id="totalNum">0</span> done</span>
+    </div>
+
+    <div class="token-stage" id="tokenStage">
+      <!-- QR + info -->
+      <div class="qr-row">
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-info">
+          <div class="qi-title">Scan QR to view all tokens</div>
+          <div class="qi-desc">Scan to open the secure token details page with all generated tokens.</div>
+        </div>
+      </div>
+
+      <!-- Token display -->
+      <div class="token-display-wrap">
+        <div class="token-lbl">Current Token — Enter in Meter</div>
+        <div class="token-number" id="tokenNumber">—</div>
+        <div class="token-idx-row">
+          <span class="token-idx-badge" id="tokenIdxBadge">TOKEN 1 OF 1</span>
+          <button class="copy-token-btn" id="copyTokBtn" onclick="copyCurrentToken()">⎘ Copy</button>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div class="nav-btns">
+        <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)" disabled>◀ Previous</button>
+        <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- All done -->
+    <div class="all-done" id="allDone">
+      <div class="icon">✅</div>
+      <h2>All Tokens Done!</h2>
+      <p>সব টোকেন রিচার্জ সম্পন্ন হয়েছে।</p>
+    </div>
+
+    <!-- Done log -->
+    <div class="done-log" id="doneLog"></div>
+  </div>
+
+  <!-- BILL DETAILS (now below token navigator) -->
+  <div class="card bill-section" id="billSection">
+    <div class="card-header">
+      <span class="card-title">📋 Bill Details</span>
+      <span class="card-badge" id="meterBadge"></span>
+    </div>
+    <div class="bill-meta" id="billGrid"></div>
+    <div class="bill-actions">
+      <button class="action-btn print-btn" onclick="doPrint()">🖨️ Print</button>
+      <button class="action-btn wa-pdf-btn" onclick="shareWhatsAppPDF()">📄 WA PDF</button>
+      <button class="action-btn wa-jpg-btn" onclick="shareWhatsAppJPG()">🖼️ WA JPG</button>
+    </div>
+  </div>
+
+  <!-- HISTORY SECTION -->
+  <div class="card history-section" id="historySection">
+    <div class="card-header">
+      <span class="card-title">🕐 Recharge History</span>
+      <span class="card-badge hist-count-badge" id="histCountBadge">0 records</span>
+    </div>
+    <div class="hist-search-bar">
+      <input type="text" class="hist-search-input" id="histSearch" placeholder="Search by meter no, transaction ID..." oninput="renderHistory()">
+    </div>
+    <div class="hist-filters">
+      <button class="hist-filter-btn active" data-filter="all" onclick="setHistFilter('all',this)">All</button>
+      <button class="hist-filter-btn" data-filter="today" onclick="setHistFilter('today',this)">Today</button>
+      <button class="hist-filter-btn" data-filter="week" onclick="setHistFilter('week',this)">This Week</button>
+      <button class="hist-filter-btn" data-filter="month" onclick="setHistFilter('month',this)">This Month</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-footer">
+      <button class="hist-clear-btn" onclick="clearAllHistory()">🗑 Clear All History</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- QR TOKEN PAGE (shown when QR scanned — hash-based routing) -->
+<div class="qr-token-page" id="qrTokenPage">
+  <div class="card" style="max-width:480px;margin:20px auto;">
+    <div class="qtp-header">
+      <h2>⚡ BPDP Token Receipt</h2>
+      <p id="qtpMeta">Loading...</p>
+    </div>
+    <div class="qtp-tokens" id="qtpTokens"></div>
+    <div class="qtp-footer">BPDP Prepaid Token Manager • View-Only</div>
+  </div>
+</div>
+
+<!-- PRINT RECEIPT (hidden, shows on print) -->
+<div class="print-receipt" id="printReceipt"></div>
+
+<!-- HISTORY DETAIL MODAL -->
+<div class="modal-overlay" id="histModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="histModalTitle">Token Details</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="histModalBody"></div>
+  </div>
+</div>
+
+
+</body>
+</html>

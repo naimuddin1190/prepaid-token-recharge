@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPDP Prepaid Token Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --surface: #f8f9fb;
+  --border: #e2e6ed;
+  --border2: #d0d6e0;
+  --accent: #0052cc;
+  --accent-light: #e8f0fe;
+  --accent2: #00875a;
+  --accent2-light: #e3fcef;
+  --warn: #ff8b00;
+  --warn-light: #fff4e5;
+  --red: #de350b;
+  --red-light: #ffebe6;
+  --text: #172b4d;
+  --text2: #5e6c84;
+  --text3: #97a0af;
+  --shadow: 0 1px 3px rgba(9,30,66,0.10), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-md: 0 4px 16px rgba(9,30,66,0.12), 0 0 1px rgba(9,30,66,0.08);
+  --shadow-lg: 0 8px 32px rgba(9,30,66,0.14), 0 0 1px rgba(9,30,66,0.08);
+  --radius: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── LAYOUT ── */
+.page { max-width: 680px; margin: 0 auto; }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-icon {
+  width: 42px; height: 42px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 2px 8px rgba(0,82,204,0.28);
+}
+
+.brand-text h1 {
+  font-size: 18px; font-weight: 800;
+  color: var(--text); letter-spacing: -0.3px; line-height: 1;
+}
+
+.brand-text p {
+  font-size: 12px; color: var(--text3); font-weight: 400;
+  margin-top: 3px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.status-pill {
+  background: var(--accent-light); color: var(--accent);
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 6px 14px; border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hist-top-btn {
+  background: var(--surface); border: 1.5px solid var(--border2);
+  color: var(--text2); font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700; padding: 6px 14px;
+  border-radius: 20px; cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; gap: 5px;
+}
+.hist-top-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* ── CARD ── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden;
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.card-title {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text2);
+}
+
+.card-badge {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3);
+}
+
+/* ── INPUT ── */
+.input-wrap { padding: 16px; }
+
+textarea {
+  width: 100%; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 8px;
+  outline: none; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--text); padding: 14px 16px;
+  line-height: 1.9; min-height: 120px; resize: none;
+  transition: border-color 0.18s;
+}
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text3); }
+
+.btn-row {
+  display: flex; gap: 8px; padding: 0 16px 16px; flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.5px; padding: 11px 20px; border-radius: 8px;
+  cursor: pointer; border: none; transition: all 0.18s;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent); color: #fff; flex: 1;
+  justify-content: center; box-shadow: 0 2px 8px rgba(0,82,204,0.22);
+}
+.btn-primary:hover { background: #0041a8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,82,204,0.3); }
+
+.btn-ghost {
+  background: transparent; border: 1.5px solid var(--border2); color: var(--text2);
+}
+.btn-ghost:hover { border-color: var(--text2); background: var(--surface); }
+
+.btn-danger {
+  background: transparent; border: 1.5px solid var(--border); color: var(--text3);
+}
+.btn-danger:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+/* ── WARN ── */
+.warn {
+  display: none; margin: 0 16px 14px; padding: 11px 14px;
+  background: var(--warn-light); border: 1px solid #ffe0b2;
+  border-radius: 8px; font-size: 13px; color: var(--warn); font-weight: 600;
+}
+.warn.show { display: block; }
+
+/* ── BILL DETAILS ── */
+.bill-section { display: none; }
+.bill-section.show { display: block; }
+
+.bill-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+
+.bill-cell {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.bill-cell:nth-child(even) { border-right: none; }
+.bill-cell.full { grid-column: 1 / -1; border-right: none; }
+.bill-cell.no-bot { border-bottom: none; }
+
+.bill-cell .lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 4px;
+}
+
+.bill-cell .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; color: var(--text);
+}
+.bill-cell .val.blue  { color: var(--accent); }
+.bill-cell .val.green { color: var(--accent2); }
+.bill-cell .val.warn  { color: var(--warn); }
+.bill-cell .val.red   { color: var(--red); }
+
+.bill-actions {
+  display: flex; gap: 8px; padding: 14px 16px;
+  border-top: 1px solid var(--border); background: var(--surface); flex-wrap: wrap;
+}
+
+.action-btn {
+  flex: 1; min-width: 120px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 11px 16px; border-radius: 8px;
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; transition: all 0.18s;
+}
+.action-btn.print-btn { background: var(--accent-light); color: var(--accent); border: 1.5px solid #c0d4ff; }
+.action-btn.print-btn:hover { background: #d5e5ff; }
+.action-btn.wa-btn { background: #e3fcef; color: #006644; border: 1.5px solid #b3f0d1; }
+.action-btn.wa-btn:hover { background: #c5f5df; }
+.action-btn.wa-pdf-btn { background: #fff4e5; color: #974f00; border: 1.5px solid #ffd3a0; }
+.action-btn.wa-pdf-btn:hover { background: #ffe8c0; }
+.action-btn.wa-jpg-btn { background: #f0e8ff; color: #5b21b6; border: 1.5px solid #d8c0ff; }
+.action-btn.wa-jpg-btn:hover { background: #e4d5ff; }
+
+/* ── TOKEN NAVIGATOR ── */
+.token-nav-section { display: none; }
+.token-nav-section.show { display: block; }
+
+.progress-track {
+  height: 3px; background: var(--border); position: relative; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #338fff);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1); position: relative;
+}
+.progress-fill::after {
+  content:''; position:absolute; right:0; top:-3px;
+  width:8px; height:8px; border-radius:50%;
+  background:#338fff; box-shadow:0 0 8px rgba(51,143,255,0.6);
+}
+
+.token-counter {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px 0; font-size: 12px;
+  color: var(--text3); font-family: 'JetBrains Mono', monospace;
+}
+.token-counter .done-count { color: var(--accent); font-weight: 600; }
+
+.token-stage { padding: 20px 18px 18px; }
+
+.token-display-wrap {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 12px; padding: 24px 20px 20px;
+  margin-bottom: 14px; position: relative; overflow: hidden;
+}
+.token-display-wrap::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:140px; height:140px; border-radius:50%;
+  background:rgba(51,143,255,0.08);
+}
+.token-display-wrap::after {
+  content:''; position:absolute; bottom:-30px; left:-20px;
+  width:100px; height:100px; border-radius:50%;
+  background:rgba(0,135,90,0.06);
+}
+
+.token-lbl {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.token-lbl::before {
+  content:''; display:inline-block; width:6px; height:6px; border-radius:50%;
+  background:#00e676; box-shadow:0 0 8px #00e676; animation:pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.token-number {
+  font-family: 'JetBrains Mono', monospace; font-size: 26px;
+  font-weight: 600; color: #fff; letter-spacing: 3px; line-height: 1;
+  animation: tokenFlash 0.35s ease; position: relative; z-index: 1;
+}
+.token-number .seg { color: #fff; }
+.token-number .dash { color: rgba(255,255,255,0.25); margin: 0 2px; }
+
+@keyframes tokenFlash {
+  0% { opacity:0; transform:translateY(6px); }
+  100% { opacity:1; transform:translateY(0); }
+}
+
+.token-idx-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; position: relative; z-index: 1;
+}
+.token-idx-badge {
+  font-size: 11px; color: rgba(255,255,255,0.4);
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 1px;
+}
+.copy-token-btn {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8); font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700; padding: 7px 14px;
+  border-radius: 6px; cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; gap: 5px;
+}
+.copy-token-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+.copy-token-btn.copied { background: rgba(0,230,118,0.2); border-color: rgba(0,230,118,0.4); color: #00e676; }
+
+.qr-row { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.qr-box {
+  background: #fff; border-radius: 8px; padding: 8px;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 88px; min-height: 88px; box-shadow: var(--shadow);
+}
+.qr-box canvas, .qr-box img { display: block; }
+.qr-info { flex: 1; padding-top: 2px; }
+.qr-info .qi-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.qr-info .qi-desc {
+  font-size: 12px; color: var(--text3); line-height: 1.7;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.nav-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nav-btn {
+  padding: 14px; border-radius: 8px; font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+  transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.nav-prev {
+  background: var(--surface); border: 1.5px solid var(--border2); color: var(--text2);
+}
+.nav-prev:hover:not(:disabled) { border-color: var(--text2); background: var(--border); }
+.nav-prev:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-next { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,82,204,0.22); }
+.nav-next:hover:not(:disabled) { background: #0041a8; box-shadow: 0 4px 14px rgba(0,82,204,0.3); transform: translateY(-1px); }
+.nav-next:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.done-log { padding: 0 16px 16px; }
+.log-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 8px;
+}
+.log-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px;
+  margin-bottom: 5px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; animation: rowIn 0.25s ease both;
+}
+@keyframes rowIn {
+  from { opacity:0; transform:translateX(-6px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+.log-item .li-num { color: var(--text3); min-width: 22px; }
+.log-item .li-tok { color: var(--text); flex: 1; }
+.log-item .li-done { color: var(--accent2); font-weight: 600; font-size: 11px; }
+
+.all-done { display: none; text-align: center; padding: 36px 20px; }
+.all-done.show { display: block; }
+.all-done .icon { font-size: 44px; margin-bottom: 14px; }
+.all-done h2 { font-size: 21px; font-weight: 800; color: var(--accent2); margin-bottom: 6px; }
+.all-done p { font-size: 13px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* ── HISTORY SECTION ── */
+.history-section { display: none; }
+.history-section.show { display: block; }
+
+.hist-search-bar {
+  display: flex; gap: 8px; padding: 14px 16px 0;
+}
+.hist-search-input {
+  flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 8px; outline: none; font-family: 'Syne', sans-serif;
+  font-size: 13px; color: var(--text); padding: 10px 14px;
+  transition: border-color 0.18s;
+}
+.hist-search-input:focus { border-color: var(--accent); }
+.hist-search-input::placeholder { color: var(--text3); }
+
+.hist-filters {
+  display: flex; gap: 8px; padding: 10px 16px;
+  flex-wrap: wrap;
+}
+.hist-filter-btn {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 7px 14px; border-radius: 20px; cursor: pointer; border: 1.5px solid var(--border2);
+  background: transparent; color: var(--text2); transition: all 0.18s;
+}
+.hist-filter-btn.active,
+.hist-filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+.hist-list { padding: 0 16px 16px; max-height: 480px; overflow-y: auto; }
+
+.hist-item {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 14px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.18s;
+}
+.hist-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+
+.hist-item-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px;
+}
+.hist-item-id {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  font-weight: 600; color: var(--accent);
+}
+.hist-item-date { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.hist-item-meter { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.hist-item-meta { font-size: 12px; color: var(--text2); }
+
+.hist-item-actions {
+  display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+}
+.hist-action-btn {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none;
+  transition: all 0.18s; display: flex; align-items: center; gap: 4px;
+}
+.hab-view   { background: var(--accent-light); color: var(--accent); }
+.hab-view:hover { background: #d5e5ff; }
+.hab-print  { background: var(--accent2-light); color: var(--accent2); }
+.hab-print:hover { background: #c0f0da; }
+.hab-pdf    { background: var(--warn-light); color: var(--warn); }
+.hab-pdf:hover { background: #ffe0b2; }
+.hab-del    { background: var(--red-light); color: var(--red); }
+.hab-del:hover { background: #ffd0c8; }
+
+.hist-empty {
+  text-align: center; padding: 40px 20px;
+  color: var(--text3); font-size: 14px; line-height: 1.8;
+}
+.hist-empty .he-icon { font-size: 36px; margin-bottom: 10px; }
+
+.hist-footer {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--border); background: var(--surface);
+}
+.hist-clear-btn {
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+  padding: 9px 18px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid var(--border2); background: transparent; color: var(--text2);
+  transition: all 0.18s;
+}
+.hist-clear-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+.hist-count-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  background: var(--accent-light); color: var(--accent);
+  padding: 5px 12px; border-radius: 20px; margin-left: auto;
+  display: flex; align-items: center;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(9,30,66,0.55); z-index: 1000;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--white); border-radius: 14px;
+  box-shadow: var(--shadow-lg); width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--white); z-index: 1;
+}
+.modal-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.modal-close {
+  background: var(--surface); border: 1.5px solid var(--border);
+  color: var(--text2); width: 32px; height: 32px; border-radius: 8px;
+  cursor: pointer; font-size: 16px; display: flex; align-items: center;
+  justify-content: center; transition: all 0.18s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+.modal-body { padding: 20px; }
+
+.modal-token-box {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+}
+.modal-tok-serial {
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 6px;
+}
+.modal-tok-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 22px;
+  font-weight: 600; color: #fff; letter-spacing: 3px;
+}
+.modal-bill-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.modal-bill-row:last-child { border-bottom: none; }
+.modal-bill-row .mbl { color: var(--text2); }
+.modal-bill-row .mbv { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text); }
+
+/* ── QR TOKEN PAGE ── */
+.qr-token-page { display: none; }
+.qr-token-page.show { display: block; }
+.qtp-header {
+  text-align: center; padding: 28px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.qtp-header h2 { font-size: 20px; font-weight: 800; color: var(--text); }
+.qtp-header p { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+.qtp-tokens { padding: 16px; }
+.qtp-tok-card {
+  background: linear-gradient(135deg, #0a1628, #0d2447);
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+}
+.qtp-tok-serial {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;
+}
+.qtp-tok-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 22px;
+  font-weight: 600; color: #fff; letter-spacing: 3px; word-break: break-all;
+}
+.qtp-footer {
+  text-align: center; padding: 16px 20px;
+  font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: #fff; padding: 0; }
+  .page { max-width: 100%; }
+  .topbar, .input-card, .btn-row, .warn,
+  .token-nav-section, .bill-actions,
+  .history-section, .modal-overlay { display: none !important; }
+  .bill-section { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .print-receipt { display: block !important; }
+}
+
+.print-receipt { display: none; }
+
+@media print {
+  .print-receipt {
+    display: block; padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .receipt-header {
+    text-align: center; border-bottom: 2px solid #172b4d;
+    padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .receipt-header h2 { font-size: 20px; font-weight: 800; color: #172b4d; }
+  .receipt-header p  { font-size: 12px; color: #5e6c84; margin-top: 4px; }
+  .receipt-row {
+    display: flex; justify-content: space-between; padding: 6px 0;
+    border-bottom: 1px dashed #ddd; font-size: 13px;
+  }
+  .receipt-tokens { margin-top: 16px; }
+  .receipt-tokens h3 {
+    font-size: 14px; margin-bottom: 12px;
+    border-bottom: 2px solid #172b4d; padding-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .receipt-tok-box {
+    border-radius: 8px; padding: 14px 18px; margin-bottom: 10px;
+    page-break-inside: avoid;
+  }
+  .rtb-serial {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px; opacity: 0.75;
+  }
+  .rtb-num {
+    font-size: 22px; font-weight: 700; letter-spacing: 4px;
+    word-break: break-all; line-height: 1.3;
+  }
+  .receipt-footer {
+    text-align: center; margin-top: 16px; font-size: 11px;
+    color: #97a0af; border-top: 1px dashed #ddd; padding-top: 12px;
+  }
+  /* colored boxes */
+  .rtb-0  { background: #e8f0fe; color: #0052cc; }
+  .rtb-1  { background: #e3fcef; color: #006644; }
+  .rtb-2  { background: #fff4e5; color: #974f00; }
+  .rtb-3  { background: #ffebe6; color: #bf2600; }
+  .rtb-4  { background: #f0e8ff; color: #5b21b6; }
+  .rtb-5  { background: #e1f5fe; color: #01579b; }
+  .rtb-6  { background: #f1f8e9; color: #33691e; }
+  .rtb-7  { background: #fce4ec; color: #880e4f; }
+  .rtb-8  { background: #e8eaf6; color: #283593; }
+  .rtb-9  { background: #fff9c4; color: #f57f17; }
+  .rtb-10 { background: #e0f7fa; color: #006064; }
+  .rtb-11 { background: #fce4ec; color: #880e4f; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>BPDP Prepaid</h1>
+        <p>Token Manager v2</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="hist-top-btn" onclick="toggleHistory()">🕐 History</button>
+      <div class="status-pill" id="statusPill">Ready</div>
+    </div>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card input-card">
+    <div class="card-header">
+      <span class="card-title">Paste BPDP Message</span>
+      <span class="card-badge">SMS / Raw digits</span>
+    </div>
+    <div class="input-wrap">
+      <textarea id="inputArea" placeholder="Paste করুন — পুরো BPDP SMS অথবা শুধু token digits&#10;&#10;উদাহরণ:&#10;Successful!Your BPDBprepaid Prepaid Token is 2281-1518-2229-8686-1313,... SquNo:-2~9 for offline Meter No:010510032953,Vending Amt:980.0..."></textarea>
+    </div>
+    <div class="warn" id="warnBox"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="processAll()">⚡ Parse &amp; Load Tokens</button>
+      <button class="btn btn-ghost" onclick="loadSample()">Sample</button>
+      <button class="btn btn-danger" onclick="clearAll()">✕</button>
+    </div>
+  </div>
+
+  <!-- TOKEN NAVIGATOR (now above bill) -->
+  <div class="card token-nav-section" id="tokenNav">
+    <div class="card-header">
+      <span class="card-title">⚡ Recharge Tokens</span>
+      <span class="card-badge" id="navBadge">0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="token-counter">
+      <span>Progress</span>
+      <span><span class="done-count" id="doneNum">0</span> of <span id="totalNum">0</span> done</span>
+    </div>
+
+    <div class="token-stage" id="tokenStage">
+      <!-- QR + info -->
+      <div class="qr-row">
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-info">
+          <div class="qi-title">Scan QR to view all tokens</div>
+          <div class="qi-desc">Scan to open the secure token details page with all generated tokens.</div>
+        </div>
+      </div>
+
+      <!-- Token display -->
+      <div class="token-display-wrap">
+        <div class="token-lbl">Current Token — Enter in Meter</div>
+        <div class="token-number" id="tokenNumber">—</div>
+        <div class="token-idx-row">
+          <span class="token-idx-badge" id="tokenIdxBadge">TOKEN 1 OF 1</span>
+          <button class="copy-token-btn" id="copyTokBtn" onclick="copyCurrentToken()">⎘ Copy</button>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div class="nav-btns">
+        <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)" disabled>◀ Previous</button>
+        <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- All done -->
+    <div class="all-done" id="allDone">
+      <div class="icon">✅</div>
+      <h2>All Tokens Done!</h2>
+      <p>সব টোকেন রিচার্জ সম্পন্ন হয়েছে।</p>
+    </div>
+
+    <!-- Done log -->
+    <div class="done-log" id="doneLog"></div>
+  </div>
+
+  <!-- BILL DETAILS (now below token navigator) -->
+  <div class="card bill-section" id="billSection">
+    <div class="card-header">
+      <span class="card-title">📋 Bill Details</span>
+      <span class="card-badge" id="meterBadge"></span>
+    </div>
+    <div class="bill-meta" id="billGrid"></div>
+    <div class="bill-actions">
+      <button class="action-btn print-btn" onclick="doPrint()">🖨️ Print</button>
+      <button class="action-btn wa-pdf-btn" onclick="shareWhatsAppPDF()">📄 WA PDF</button>
+      <button class="action-btn wa-jpg-btn" onclick="shareWhatsAppJPG()">🖼️ WA JPG</button>
+    </div>
+  </div>
+
+  <!-- HISTORY SECTION -->
+  <div class="card history-section" id="historySection">
+    <div class="card-header">
+      <span class="card-title">🕐 Recharge History</span>
+      <span class="card-badge hist-count-badge" id="histCountBadge">0 records</span>
+    </div>
+    <div class="hist-search-bar">
+      <input type="text" class="hist-search-input" id="histSearch" placeholder="Search by meter no, transaction ID..." oninput="renderHistory()">
+    </div>
+    <div class="hist-filters">
+      <button class="hist-filter-btn active" data-filter="all" onclick="setHistFilter('all',this)">All</button>
+      <button class="hist-filter-btn" data-filter="today" onclick="setHistFilter('today',this)">Today</button>
+      <button class="hist-filter-btn" data-filter="week" onclick="setHistFilter('week',this)">This Week</button>
+      <button class="hist-filter-btn" data-filter="month" onclick="setHistFilter('month',this)">This Month</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-footer">
+      <button class="hist-clear-btn" onclick="clearAllHistory()">🗑 Clear All History</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- QR TOKEN PAGE (shown when QR scanned — hash-based routing) -->
+<div class="qr-token-page" id="qrTokenPage">
+  <div class="card" style="max-width:480px;margin:20px auto;">
+    <div class="qtp-header">
+      <h2>⚡ BPDP Token Receipt</h2>
+      <p id="qtpMeta">Loading...</p>
+    </div>
+    <div class="qtp-tokens" id="qtpTokens"></div>
+    <div class="qtp-footer">BPDP Prepaid Token Manager • View-Only</div>
+  </div>
+</div>
+
+<!-- PRINT RECEIPT (hidden, shows on print) -->
+<div class="print-receipt" id="printReceipt"></div>
+
+<!-- HISTORY DETAIL MODAL -->
+<div class="modal-overlay" id="histModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="histModalTitle">Token Details</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="histModalBody"></div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let state = { tokens: [], current: 0, done: new Set(), bill: null, txId: null };
+let histFilter = 'all';
+
+// ── HELPERS ────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const digits = s => s.replace(/\D/g,'');
+const fmt = raw => raw.match(/.{1,4}/g).join('-');
+
+function pick(str, key) {
+  const re = new RegExp(key + '\\s*:?\\s*([^,\\.]+)', 'i');
+  const m = str.match(re);
+  return m ? m[1].trim() : null;
+}
+
+function genTxId() {
+  return 'TX' + Date.now().toString(36).toUpperCase();
+}
+
+// ── QR CODE ────────────────────────────────────────────────
+let qrInstance = null;
+
+function renderQR(tokens, txId) {
+  const box = $('qrBox');
+  box.innerHTML = '';
+  // Build a data URL that encodes all tokens + txId for the secure page
+  const data = encodeURIComponent(JSON.stringify({ txId, tokens }));
+  const url = window.location.href.split('#')[0] + '#tokens=' + data;
+  qrInstance = new QRCode(box, {
+    text: url,
+    width: 80, height: 80,
+    colorDark: '#0a1628',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+// ── PARSE & PROCESS ────────────────────────────────────────
+function processAll() {
+  const raw = $('inputArea').value.trim();
+  if (!raw) { showWarn('কিছু input করুন!'); return; }
+  hideWarn();
+
+  const isBPDP = /token\s+is\s+/i.test(raw) || /SquNo/i.test(raw) || /Vending\s*Amt/i.test(raw);
+  let tokenDigits = '';
+  let bill = null;
+
+  if (isBPDP) {
+    const tokMatch = raw.match(/[Tt]oken\s+is\s+([\d\-,\s]+?)(?=\s*,?SquNo|$)/);
+    tokenDigits = tokMatch ? digits(tokMatch[1]) : digits(raw.split(/SquNo/i)[0]);
+
+    bill = {
+      meterNo:      pick(raw, 'Meter No'),
+      sqnRange:     (raw.match(/SquNo\s*:\s*([^\s,]+)/i)||[])[1] || null,
+      vendingAmt:   pick(raw, 'Vending Amt'),
+      energyCost:   pick(raw, 'Enrg Cost'),
+      totalCharge:  pick(raw, 'Total Charge'),
+      meterRent:    pick(raw, 'Meter Rent[^,]*'),
+      demandCharge: pick(raw, 'Demand Charge'),
+      vat:          pick(raw, 'VAT'),
+      rebate:       pick(raw, 'Rebate'),
+    };
+  } else {
+    tokenDigits = digits(raw);
+  }
+
+  if (!tokenDigits) { showWarn('Token digits পাওয়া যায়নি।'); return; }
+
+  const tokens = [];
+  for (let i = 0; i + 20 <= tokenDigits.length; i += 20) tokens.push(tokenDigits.slice(i, i+20));
+
+  if (!tokens.length) { showWarn(`মাত্র ${tokenDigits.length} digit — ২০ digit দরকার।`); return; }
+
+  const txId = genTxId();
+  state = { tokens, current: 0, done: new Set(), bill, txId };
+
+  if (bill) renderBill(bill, tokens.length);
+  else $('billSection').classList.remove('show');
+
+  renderNav();
+  buildPrintReceipt();
+  saveToHistory();
+
+  $('statusPill').textContent = tokens.length + ' Tokens';
+  $('statusPill').style.background = '#e3fcef';
+  $('statusPill').style.color = '#006644';
+}
+
+// ── BILL ───────────────────────────────────────────────────
+function renderBill(b, count) {
+  const rows = [
+    { lbl:'Meter No',      val: b.meterNo || '—',                           cls:'blue',  full:true },
+    { lbl:'Token Count',   val: count + ' tokens',                           cls:'blue'            },
+    { lbl:'SQN Range',     val: b.sqnRange || '—',                           cls:''                },
+    { lbl:'Vending Amt',   val: b.vendingAmt   ? '৳ '+b.vendingAmt   : '—', cls:'green', full:true },
+    { lbl:'Energy Cost',   val: b.energyCost   ? '৳ '+b.energyCost   : '—', cls:''                },
+    { lbl:'Total Charge',  val: b.totalCharge  ? '৳ '+b.totalCharge  : '—', cls:'warn'            },
+    { lbl:'Demand Charge', val: b.demandCharge ? '৳ '+b.demandCharge : '—', cls:''                },
+    { lbl:'VAT',           val: b.vat          ? '৳ '+b.vat          : '—', cls:''                },
+    { lbl:'Meter Rent',    val: b.meterRent    ? '৳ '+b.meterRent    : '—', cls:''                },
+    { lbl:'Rebate',        val: b.rebate       ? '৳ '+b.rebate       : '—', cls:'red'             },
+  ].filter(r => r.val !== '—' || r.lbl === 'Meter No' || r.lbl === 'Token Count');
+
+  const grid = $('billGrid');
+  grid.innerHTML = '';
+  rows.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'bill-cell' + (r.full ? ' full' : '');
+    d.innerHTML = `<div class="lbl">${r.lbl}</div><div class="val ${r.cls}">${r.val}</div>`;
+    grid.appendChild(d);
+  });
+
+  const cells = grid.querySelectorAll('.bill-cell');
+  const last = cells.length - 1;
+  cells[last].classList.add('no-bot');
+  if (last > 0 && !cells[last].classList.contains('full')) cells[last-1].classList.add('no-bot');
+
+  $('meterBadge').textContent = b.meterNo ? 'Meter: ' + b.meterNo : '';
+  $('billSection').classList.add('show');
+}
+
+// ── TOKEN NAV ──────────────────────────────────────────────
+function renderNav() {
+  const { tokens, current } = state;
+  $('tokenNav').classList.add('show');
+  $('allDone').classList.remove('show');
+  $('tokenStage').style.display = 'block';
+
+  const pct = (state.done.size / tokens.length) * 100;
+  $('progressFill').style.width = pct + '%';
+  $('doneNum').textContent = state.done.size;
+  $('totalNum').textContent = tokens.length;
+  $('navBadge').textContent = `${current+1} / ${tokens.length}`;
+
+  const formatted = fmt(tokens[current]);
+  const parts = formatted.split('-');
+  $('tokenNumber').innerHTML = parts.map((p,i) =>
+    `<span class="seg">${p}</span>${i<parts.length-1?'<span class="dash">-</span>':''}`
+  ).join('');
+  $('tokenIdxBadge').textContent = `TOKEN ${current+1} OF ${tokens.length}`;
+
+  renderQR(tokens, state.txId);
+
+  $('prevBtn').disabled = current === 0;
+  $('nextBtn').textContent = current === tokens.length-1 ? 'Finish ✓' : 'Next ▶';
+  $('nextBtn').disabled = false;
+
+  const cb = $('copyTokBtn');
+  cb.textContent = '⎘ Copy';
+  cb.className = 'copy-token-btn';
+}
+
+function navigate(dir) {
+  const { tokens, current } = state;
+
+  if (dir === 1) {
+    state.done.add(current);
+    addLog(current);
+    if (current === tokens.length - 1) {
+      state.done.add(current);
+      $('progressFill').style.width = '100%';
+      $('doneNum').textContent = tokens.length;
+      $('navBadge').textContent = `${tokens.length} / ${tokens.length}`;
+      $('tokenStage').style.display = 'none';
+      $('allDone').classList.add('show');
+      $('statusPill').textContent = 'All Done ✓';
+      $('statusPill').style.background = '#e3fcef';
+      $('statusPill').style.color = '#006644';
+      return;
+    }
+    state.current++;
+  } else {
+    state.current = Math.max(0, current - 1);
+  }
+  renderNav();
+}
+
+function addLog(idx) {
+  const log = $('doneLog');
+  if (!log.querySelector('.log-title')) {
+    const t = document.createElement('div');
+    t.className = 'log-title';
+    t.textContent = 'Completed Tokens';
+    log.insertBefore(t, log.firstChild);
+  }
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `
+    <span class="li-num">#${idx+1}</span>
+    <span class="li-tok">${fmt(state.tokens[idx])}</span>
+    <span class="li-done">✓ Done</span>
+  `;
+  log.appendChild(item);
+}
+
+function copyCurrentToken() {
+  const formatted = fmt(state.tokens[state.current]);
+  copyText(formatted);
+  const btn = $('copyTokBtn');
+  btn.textContent = '✓ Copied!';
+  btn.className = 'copy-token-btn copied';
+  setTimeout(() => { btn.textContent = '⎘ Copy'; btn.className = 'copy-token-btn'; }, 2000);
+}
+
+// ── PRINT ──────────────────────────────────────────────────
+const TOKEN_COLORS = [
+  'rtb-0','rtb-1','rtb-2','rtb-3','rtb-4','rtb-5',
+  'rtb-6','rtb-7','rtb-8','rtb-9','rtb-10','rtb-11'
+];
+
+function buildPrintReceipt() {
+  const { tokens, bill, txId } = state;
+  const now = new Date().toLocaleString('en-BD');
+  let html = `
+    <div class="receipt-header">
+      <h2>⚡ BPDP Prepaid Token Receipt</h2>
+      <p>Transaction: ${txId || '—'} &nbsp;|&nbsp; Generated: ${now}</p>
+    </div>`;
+
+  if (bill) {
+    const rows = [
+      ['Meter No', bill.meterNo], ['SQN Range', bill.sqnRange],
+      ['Vending Amount', bill.vendingAmt ? '৳ '+bill.vendingAmt : null],
+      ['Energy Cost', bill.energyCost ? '৳ '+bill.energyCost : null],
+      ['Total Charge', bill.totalCharge ? '৳ '+bill.totalCharge : null],
+      ['Demand Charge', bill.demandCharge ? '৳ '+bill.demandCharge : null],
+      ['VAT', bill.vat ? '৳ '+bill.vat : null],
+      ['Meter Rent', bill.meterRent ? '৳ '+bill.meterRent : null],
+      ['Rebate', bill.rebate ? '৳ '+bill.rebate : null],
+    ].filter(r => r[1]);
+    rows.forEach(([l,v]) => {
+      html += `<div class="receipt-row"><span>${l}</span><strong>${v}</strong></div>`;
+    });
+  }
+
+  html += `<div class="receipt-tokens"><h3>Tokens (${tokens.length})</h3>`;
+  tokens.forEach((t, i) => {
+    const cls = TOKEN_COLORS[i % TOKEN_COLORS.length];
+    html += `
+      <div class="receipt-tok-box ${cls}">
+        <div class="rtb-serial">Token ${String(i+1).padStart(2,'0')}</div>
+        <div class="rtb-num">${fmt(t)}</div>
+      </div>`;
+  });
+  html += `</div>
+    <div class="receipt-footer">BPDP Prepaid Token Manager • Keep this receipt safe</div>`;
+
+  $('printReceipt').innerHTML = html;
+}
+
+function doPrint() {
+  buildPrintReceipt();
+  window.print();
+}
+
+// ── WHATSAPP PDF/JPG ───────────────────────────────────────
+function buildReceiptHTML(forShare) {
+  const { tokens, bill, txId } = state;
+  const now = new Date().toLocaleString('en-BD');
+  const colors = [
+    '#e8f0fe','#e3fcef','#fff4e5','#ffebe6','#f0e8ff','#e1f5fe',
+    '#f1f8e9','#fce4ec','#e8eaf6','#fff9c4','#e0f7fa','#fce4ec'
+  ];
+  const textColors = [
+    '#0052cc','#006644','#974f00','#bf2600','#5b21b6','#01579b',
+    '#33691e','#880e4f','#283593','#f57f17','#006064','#880e4f'
+  ];
+
+  let billRows = '';
+  if (bill) {
+    const rows = [
+      ['Meter No', bill.meterNo], ['Vending Amount', bill.vendingAmt ? '৳ '+bill.vendingAmt : null],
+      ['Energy Cost', bill.energyCost ? '৳ '+bill.energyCost : null],
+      ['Total Charge', bill.totalCharge ? '৳ '+bill.totalCharge : null],
+      ['VAT', bill.vat ? '৳ '+bill.vat : null],
+    ].filter(r => r[1]);
+    billRows = rows.map(([l,v]) => `
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #ddd;font-size:13px;">
+        <span style="color:#5e6c84;">${l}</span>
+        <strong style="font-family:monospace;">${v}</strong>
+      </div>`).join('');
+  }
+
+  const tokBoxes = tokens.map((t, i) => {
+    const bg = colors[i % colors.length];
+    const tc = textColors[i % textColors.length];
+    return `
+      <div style="background:${bg};border-radius:10px;padding:14px 18px;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${tc};opacity:0.7;margin-bottom:6px;">Token ${String(i+1).padStart(2,'0')}</div>
+        <div style="font-family:monospace;font-size:22px;font-weight:700;letter-spacing:4px;color:${tc};">${fmt(t)}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div style="font-family:'Syne',sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#fff;border-radius:14px;">
+      <div style="text-align:center;border-bottom:2px solid #172b4d;padding-bottom:14px;margin-bottom:16px;">
+        <div style="font-size:22px;">⚡</div>
+        <h2 style="font-size:18px;font-weight:800;color:#172b4d;margin:4px 0;">BPDP Prepaid Token Receipt</h2>
+        <p style="font-size:11px;color:#97a0af;font-family:monospace;">${txId || ''} &nbsp;|&nbsp; ${now}</p>
+      </div>
+      ${billRows}
+      <h3 style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:16px 0 10px;color:#172b4d;">Tokens (${tokens.length})</h3>
+      ${tokBoxes}
+      <p style="text-align:center;font-size:11px;color:#97a0af;margin-top:14px;font-family:monospace;border-top:1px dashed #ddd;padding-top:10px;">BPDP Prepaid Token Manager • Keep this receipt safe</p>
+    </div>`;
+}
+
+async function shareWhatsAppPDF() {
+  if (!state.tokens.length) { alert('No tokens to share.'); return; }
+  const html = buildReceiptHTML(true);
+
+  // Open a new window with printable version for user to save as PDF then share
+  const win = window.open('', '_blank', 'width=540,height=800');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+      body{margin:0;padding:20px;background:#f0f2f5;}
+      @media print{body{padding:0;background:#fff;}}
+      .actions{text-align:center;margin-bottom:16px;}
+      .actions button{font-family:sans-serif;font-size:13px;font-weight:700;padding:10px 22px;margin:4px;
+        border-radius:8px;border:none;cursor:pointer;background:#0052cc;color:#fff;}
+      .actions button.wa{background:#25d366;color:#fff;}
+      @media print{.actions{display:none;}}
+    </style></head><body>
+    <div class="actions">
+      <button onclick="window.print()">🖨️ Save as PDF / Print</button>
+      <button class="wa" onclick="alert('1. Save as PDF using Print dialog\\n2. Then attach the PDF in WhatsApp')">📱 WhatsApp Guide</button>
+    </div>
+    ${html}</body></html>`);
+  win.document.close();
+}
+
+async function shareWhatsAppJPG() {
+  if (!state.tokens.length) { alert('No tokens to share.'); return; }
+
+  // Build canvas-based image and open share dialog
+  const canvas = document.createElement('canvas');
+  const { tokens, bill, txId } = state;
+  const now = new Date().toLocaleString('en-BD');
+  const scale = 2;
+  const W = 480, lineH = 28, padding = 24;
+
+  // Calculate height
+  let rows = 4; // header
+  if (bill) rows += 5;
+  rows += 2; // section title
+  rows += tokens.length * 3; // each token box
+  rows += 2; // footer
+  const H = rows * lineH + padding * 4;
+
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  const colors = ['#e8f0fe','#e3fcef','#fff4e5','#ffebe6','#f0e8ff','#e1f5fe','#f1f8e9'];
+  const tColors = ['#0052cc','#006644','#974f00','#bf2600','#5b21b6','#01579b','#33691e'];
+
+  // Background
+  ctx.fillStyle = '#ffffff';
+  ctx.roundRect(0, 0, W, H, 12);
+  ctx.fill();
+
+  let y = padding;
+
+  // Header
+  ctx.fillStyle = '#172b4d';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('⚡ BPDP Prepaid Token Receipt', W/2, y + 20);
+  y += 30;
+  ctx.fillStyle = '#97a0af';
+  ctx.font = '11px monospace';
+  ctx.fillText((txId||'') + ' | ' + now, W/2, y);
+  y += 24;
+
+  // Divider
+  ctx.strokeStyle = '#172b4d';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padding, y); ctx.lineTo(W-padding, y); ctx.stroke();
+  y += 16;
+
+  // Bill
+  if (bill) {
+    const brows = [
+      ['Meter No', bill.meterNo],
+      ['Vending Amt', bill.vendingAmt ? '৳'+bill.vendingAmt : null],
+      ['Total Charge', bill.totalCharge ? '৳'+bill.totalCharge : null],
+    ].filter(r => r[1]);
+    ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+    brows.forEach(([l,v]) => {
+      ctx.fillStyle = '#5e6c84'; ctx.fillText(l, padding, y);
+      ctx.fillStyle = '#172b4d'; ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'right'; ctx.fillText(v, W-padding, y);
+      ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
+      y += lineH;
+    });
+    y += 6;
+  }
+
+  // Tokens label
+  ctx.fillStyle = '#172b4d'; ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText(`Tokens (${tokens.length})`, padding, y);
+  y += lineH;
+
+  // Token boxes
+  tokens.forEach((t, i) => {
+    const bg = colors[i % colors.length];
+    const tc = tColors[i % tColors.length];
+    const boxH = 54;
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(padding, y, W-padding*2, boxH, 8); ctx.fill();
+    ctx.fillStyle = tc;
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+    ctx.globalAlpha = 0.65;
+    ctx.fillText('TOKEN ' + String(i+1).padStart(2,'0'), padding+12, y+16);
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(fmt(t), padding+12, y+36);
+    y += boxH + 8;
+  });
+
+  y += 8;
+  // Footer
+  ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(padding, y); ctx.lineTo(W-padding, y); ctx.stroke();
+  ctx.setLineDash([]);
+  y += 12;
+  ctx.fillStyle = '#97a0af'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('BPDP Prepaid Token Manager', W/2, y);
+
+  const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+  // Try Web Share API first (mobile), else open in new tab
+  if (navigator.share && navigator.canShare) {
+    try {
+      const blob = await (await fetch(imgData)).blob();
+      const file = new File([blob], 'BPDP_Tokens.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'BPDP Token Receipt', text: 'BPDP Prepaid Token Receipt' });
+        return;
+      }
+    } catch(e) {}
+  }
+  // Fallback: open image in new tab
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>BPDP Token Receipt</title>
+    <style>body{margin:0;background:#f0f2f5;display:flex;flex-direction:column;align-items:center;padding:20px;gap:12px;}
+      img{max-width:480px;width:100%;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.15);}
+      .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+      button{font-family:sans-serif;font-size:13px;font-weight:700;padding:10px 22px;border-radius:8px;border:none;cursor:pointer;}
+      .dl{background:#0052cc;color:#fff;} .wa{background:#25d366;color:#fff;}
+    </style></head><body>
+    <div class="btns">
+      <a href="${imgData}" download="BPDP_Tokens.jpg"><button class="dl">⬇️ Download JPG</button></a>
+      <button class="wa" onclick="alert('1. Download the image using the button above\\n2. Open WhatsApp\\n3. Attach the downloaded image')">📱 Share on WhatsApp</button>
+    </div>
+    <img src="${imgData}" alt="Token Receipt">
+  </body></html>`);
+  win.document.close();
+}
+
+// ── HISTORY ────────────────────────────────────────────────
+function saveToHistory() {
+  const { tokens, bill, txId } = state;
+  if (!tokens.length) return;
+  const rec = {
+    txId: txId || genTxId(),
+    meterNo: bill?.meterNo || '—',
+    vendingAmt: bill?.vendingAmt || null,
+    tokens: tokens,
+    bill: bill,
+    timestamp: Date.now(),
+    dateStr: new Date().toLocaleString('en-BD'),
+  };
+  const hist = getHistory();
+  hist.unshift(rec);
+  localStorage.setItem('bpdp_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('bpdp_history') || '[]'); }
+  catch { return []; }
+}
+
+function setHistFilter(f, btn) {
+  histFilter = f;
+  document.querySelectorAll('.hist-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+
+function renderHistory() {
+  const hist = getHistory();
+  const q = $('histSearch').value.toLowerCase().trim();
+  const now = Date.now();
+  const day = 86400000, week = 7*day, month = 30*day;
+
+  let filtered = hist.filter(r => {
+    if (q && !r.meterNo.toLowerCase().includes(q) && !r.txId.toLowerCase().includes(q)) return false;
+    if (histFilter === 'today' && now - r.timestamp > day) return false;
+    if (histFilter === 'week'  && now - r.timestamp > week) return false;
+    if (histFilter === 'month' && now - r.timestamp > month) return false;
+    return true;
+  });
+
+  $('histCountBadge').textContent = hist.length + ' record' + (hist.length !== 1 ? 's' : '');
+
+  const list = $('histList');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="hist-empty"><div class="he-icon">📭</div><div>No history records found.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => `
+    <div class="hist-item">
+      <div class="hist-item-top">
+        <span class="hist-item-id">${r.txId}</span>
+        <span class="hist-item-date">${r.dateStr}</span>
+      </div>
+      <div class="hist-item-meter">🔌 Meter: ${r.meterNo}</div>
+      <div class="hist-item-meta">${r.tokens.length} token${r.tokens.length!==1?'s':''}${r.vendingAmt ? ' &nbsp;•&nbsp; ৳'+r.vendingAmt : ''}</div>
+      <div class="hist-item-actions">
+        <button class="hist-action-btn hab-view" onclick="viewHistDetail('${r.txId}')">👁 View</button>
+        <button class="hist-action-btn hab-print" onclick="reprintHistory('${r.txId}')">🖨️ Reprint</button>
+        <button class="hist-action-btn hab-pdf" onclick="downloadHistJPG('${r.txId}')">🖼️ JPG</button>
+        <button class="hist-action-btn hab-del" onclick="deleteHistory('${r.txId}')">🗑 Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleHistory() {
+  const sec = $('historySection');
+  sec.classList.toggle('show');
+  if (sec.classList.contains('show')) renderHistory();
+}
+
+function viewHistDetail(txId) {
+  const rec = getHistory().find(r => r.txId === txId);
+  if (!rec) return;
+  let html = '';
+  if (rec.bill) {
+    const fields = [
+      ['Meter No', rec.bill.meterNo],
+      ['SQN Range', rec.bill.sqnRange],
+      ['Vending Amount', rec.bill.vendingAmt ? '৳ '+rec.bill.vendingAmt : null],
+      ['Total Charge', rec.bill.totalCharge ? '৳ '+rec.bill.totalCharge : null],
+      ['VAT', rec.bill.vat ? '৳ '+rec.bill.vat : null],
+    ].filter(f => f[1]);
+    html += fields.map(([l,v]) => `<div class="modal-bill-row"><span class="mbl">${l}</span><span class="mbv">${v}</span></div>`).join('');
+    html += '<div style="margin:12px 0 8px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);">Tokens</div>';
+  }
+  rec.tokens.forEach((t,i) => {
+    html += `<div class="modal-token-box">
+      <div class="modal-tok-serial">Token ${String(i+1).padStart(2,'0')}</div>
+      <div class="modal-tok-num">${fmt(t)}</div>
+    </div>`;
+  });
+  $('histModalTitle').textContent = rec.txId + ' — ' + rec.dateStr;
+  $('histModalBody').innerHTML = html;
+  $('histModal').classList.add('show');
+}
+
+function closeModal() { $('histModal').classList.remove('show'); }
+
+function reprintHistory(txId) {
+  const rec = getHistory().find(r => r.txId === txId);
+  if (!rec) return;
+  // Temporarily set state for printing
+  const old = state;
+  state = { tokens: rec.tokens, bill: rec.bill, txId: rec.txId, done: new Set(), current: 0 };
+  buildPrintReceipt();
+  window.print();
+  state = old;
+  buildPrintReceipt();
+}
+
+async function downloadHistJPG(txId) {
+  const rec = getHistory().find(r => r.txId === txId);
+  if (!rec) return;
+  const old = state;
+  state = { tokens: rec.tokens, bill: rec.bill, txId: rec.txId, done: new Set(), current: 0 };
+  await shareWhatsAppJPG();
+  state = old;
+}
+
+function deleteHistory(txId) {
+  if (!confirm('Delete this record?')) return;
+  const hist = getHistory().filter(r => r.txId !== txId);
+  localStorage.setItem('bpdp_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+function clearAllHistory() {
+  if (!confirm('Clear ALL history? This cannot be undone.')) return;
+  localStorage.removeItem('bpdp_history');
+  renderHistory();
+}
+
+// ── QR TOKEN PAGE (hash routing) ───────────────────────────
+function checkHashRoute() {
+  const hash = decodeURIComponent(window.location.hash);
+  if (!hash.startsWith('#tokens=')) return;
+  try {
+    const data = JSON.parse(hash.replace('#tokens=', ''));
+    showQRTokenPage(data);
+  } catch(e) { console.warn('Invalid QR data'); }
+}
+
+function showQRTokenPage(data) {
+  // Hide main app, show token page
+  document.querySelector('.page').style.display = 'none';
+  $('printReceipt').style.display = 'none';
+  const page = $('qrTokenPage');
+  page.classList.add('show');
+
+  $('qtpMeta').textContent = `Transaction: ${data.txId || '—'} • View-Only`;
+  const container = $('qtpTokens');
+  const colors = [
+    '#e8f0fe','#e3fcef','#fff4e5','#ffebe6','#f0e8ff','#e1f5fe',
+    '#f1f8e9','#fce4ec','#e8eaf6','#fff9c4','#e0f7fa','#fce4ec'
+  ];
+  const tColors = [
+    '#0052cc','#006644','#974f00','#bf2600','#5b21b6','#01579b',
+    '#33691e','#880e4f','#283593','#f57f17','#006064','#880e4f'
+  ];
+  container.innerHTML = (data.tokens||[]).map((t,i) => `
+    <div style="background:${colors[i%colors.length]};border-radius:10px;padding:16px 18px;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${tColors[i%tColors.length]};opacity:0.7;margin-bottom:6px;">Token ${String(i+1).padStart(2,'0')}</div>
+      <div style="font-family:monospace;font-size:22px;font-weight:700;letter-spacing:3px;color:${tColors[i%tColors.length]};word-break:break-all;">${fmt(t)}</div>
+    </div>`).join('');
+}
+
+// ── UTILS ──────────────────────────────────────────────────
+function copyText(t) {
+  if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>fbCopy(t));
+  else fbCopy(t);
+}
+
+function fbCopy(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+}
+
+function showWarn(msg) { $('warnBox').textContent = '⚠ '+msg; $('warnBox').classList.add('show'); }
+function hideWarn() { $('warnBox').classList.remove('show'); }
+
+function clearAll() {
+  $('inputArea').value = '';
+  $('billSection').classList.remove('show');
+  $('tokenNav').classList.remove('show');
+  $('doneLog').innerHTML = '';
+  $('allDone').classList.remove('show');
+  hideWarn();
+  state = { tokens:[], current:0, done:new Set(), bill:null, txId:null };
+  $('statusPill').textContent = 'Ready';
+  $('statusPill').style.background = '';
+  $('statusPill').style.color = '';
+}
+
+function loadSample() {
+  $('inputArea').value = `Successful!Your BPDBprepaid Prepaid Token is 2281-1518-2229-8686-1313,2476-0195-1002-7274-9154,4169-2496-8739-0397-5228,1578-6069-1516-9410-8931,1328-8534-3115-9031-9638,5440-4355-8655-1137-0202,7343-3933-4490-6109-9673,0896-6368-9762-4000-8348,3846-1549-2040-7320-1894,5285-9996-0575-2579-6120,5625-9912-9824-0106-0145,6716-9791-1048-1399-5059,SquNo:-2~9 for offline Meter No:010510032953,Vending Amt:980.0,Enrg Cost: 811.95,Total Charge:168.05,Meter Rent 1P:0,Demand Charge:126,VAT:46.67,Rebate:-4.62.`;
+  processAll();
+}
+
+$('inputArea').addEventListener('keydown', e => { if (e.ctrlKey && e.key==='Enter') processAll(); });
+window.addEventListener('load', checkHashRoute);
+window.addEventListener('hashchange', checkHashRoute);
+
+// Close modal on overlay click
+$('histModal').addEventListener('click', e => { if (e.target === $('histModal')) closeModal(); });
+</script>
+</body>
+</html>
